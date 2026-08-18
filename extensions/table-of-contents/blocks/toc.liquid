@@ -1,0 +1,355 @@
+<div
+  class="custom-toc-box
+    toc-preset--{{ block.settings.style_preset }}
+    toc-numstyle--{{ block.settings.numbering_style }}
+    {% if block.settings.enable_fixed_height %}toc-fixed-height{% endif %}
+    {% if block.settings.enable_scroll_height %}toc-scrollable{% endif %}
+    {% if block.settings.enable_box_shadow %}toc-shadow-{{ block.settings.box_shadow_intensity }}{% endif %}"
+  style="
+    --toc-bg-color: {{ block.settings.bg_color }};
+    --toc-active-color: {{ block.settings.active_color }};
+
+    --toc-max-width: {% if block.settings.max_width != blank %}{{ block.settings.max_width | default: 0 }}{{ block.settings.max_width_unit | default: 'px' }}{% else %}none{% endif %};
+    --toc-fixed-height: {{ block.settings.fixed_height | default: 300 }}{{ block.settings.fixed_height_unit | default: 'px' }};
+    --toc-max-scroll-height: {{ block.settings.max_scroll_height | default: 300 }}{{ block.settings.max_scroll_height_unit | default: 'px' }};
+    --toc-sticky-top: {{ block.settings.sticky_top_offset | default: 20 }}{{ block.settings.sticky_top_offset_unit | default: 'px' }};
+    --toc-sticky-side: {{ block.settings.sticky_side_offset | default: 20 }}{{ block.settings.sticky_side_offset_unit | default: 'px' }};
+
+    --toc-title-font-size: {{ block.settings.title_font_size | default: 18 }}{{ block.settings.title_font_size_unit | default: 'px' }};
+    --toc-title-font-weight: {{ block.settings.title_font_weight | default: 700 }};
+    --toc-title-color: {{ block.settings.title_color }};
+    --toc-heading-font-size: {{ block.settings.heading_font_size | default: 14 }}{{ block.settings.heading_font_size_unit | default: 'px' }};
+    --toc-heading-font-weight: {{ block.settings.heading_font_weight | default: 400 }};
+    --toc-heading-color: {{ block.settings.heading_color }};
+
+    --toc-border-radius: {{ block.settings.border_radius | default: 8 }}{{ block.settings.border_radius_unit | default: 'px' }};
+    --toc-box-border-width: {{ block.settings.box_border_width | default: 1 }}{{ block.settings.box_border_width_unit | default: 'px' }};
+    --toc-box-border-style: {{ block.settings.box_border_style | default: 'solid' }};
+    --toc-box-border-color: {{ block.settings.box_border_color }};
+    --toc-heading-border-width: {{ block.settings.heading_border_width | default: 0 }}{{ block.settings.heading_border_width_unit | default: 'px' }};
+    --toc-heading-border-style: {{ block.settings.heading_border_style | default: 'solid' }};
+    --toc-heading-border-color: {{ block.settings.heading_border_color }};
+    --toc-shadow-color: {{ block.settings.box_shadow_color }};
+  "
+  data-enable-h1="{{ block.settings.enable_h1 }}"
+  data-enable-h2="{{ block.settings.enable_h2 }}"
+  data-enable-h3="{{ block.settings.enable_h3 }}"
+  data-enable-h4="{{ block.settings.enable_h4 }}"
+  data-enable-h5="{{ block.settings.enable_h5 }}"
+  data-enable-h6="{{ block.settings.enable_h6 }}"
+  data-content-selector="{{ block.settings.content_selector | escape }}"
+  data-collapsible="{{ block.settings.collapsible }}"
+  data-collapsed-default="{{ block.settings.collapsed_by_default }}"
+  data-auto-expand-hover="{{ block.settings.auto_expand_hover }}"
+  data-auto-expand-sticky="{{ block.settings.auto_expand_sticky }}"
+  data-sticky-active="false"
+  data-smooth-scroll="{{ block.settings.smooth_scroll }}"
+  data-highlight-active="{{ block.settings.highlight_active }}"
+  data-auto-scroll="{{ block.settings.auto_scroll_toc }}"
+  data-scroll-offset="{{ block.settings.scroll_offset | default: 20 }}{{ block.settings.scroll_offset_unit | default: 'px' }}"
+  data-min-headings="{{ block.settings.min_headings }}"
+  data-sticky="{{ block.settings.sticky_enabled }}"
+  data-sticky-position="{{ block.settings.sticky_position }}"
+  data-sticky-top-offset="{{ block.settings.sticky_top_offset | default: 20 }}{{ block.settings.sticky_top_offset_unit | default: 'px' }}"
+>
+  <div class="toc-header">
+    <h3 class="toc-title">
+      {{ block.settings.heading_title | default: "Table of Contents" }}
+    </h3>
+    {% if block.settings.collapsible %}
+      <button type="button" class="toc-toggle" aria-expanded="true" aria-label="Toggle table of contents">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+    {% endif %}
+  </div>
+  <nav class="custom-toc-container" aria-label="{{ block.settings.heading_title | default: 'Table of Contents' }}"></nav>
+</div>
+
+{% schema %}
+{
+  "name": "Table of Contents",
+  "target": "section",
+  "javascript": "toc.js",
+  "stylesheet": "toc.css",
+  "settings": [
+    { "type": "header", "content": "Style & expand" },
+    {
+      "type": "select",
+      "id": "style_preset",
+      "label": "Presets",
+      "options": [
+        { "value": "minimal", "label": "Normal" },
+        { "value": "card", "label": "Card Box" },
+        { "value": "numbered", "label": "Heading List" },
+        { "value": "accordion", "label": "Collapse" },
+        { "value": "sidebar", "label": "Sticky sidebar" },
+        { "value": "progress", "label": "Progress" }
+      ],
+      "default": "minimal"
+    },
+    { "type": "text", "id": "heading_title", "label": "Box Title", "default": "Table of Contents" },
+    { "type": "checkbox", "id": "collapsible", "label": "Collapse / Expand", "default": true },
+    { "type": "checkbox", "id": "collapsed_by_default", "label": "Auto Collapse", "default": false, "visible_if": "{{ block.settings.collapsible }}" },
+    { "type": "checkbox", "id": "auto_expand_hover", "label": "Auto-expand on hover", "default": false, "visible_if": "{{ block.settings.collapsible }}" },
+    { "type": "checkbox", "id": "auto_expand_sticky", "label": "Auto-expand when sticky is active", "default": false, "visible_if": "{{ block.settings.collapsible }}" },
+    {
+      "type": "select",
+      "id": "numbering_style",
+      "label": "Numbering style",
+      "options": [
+        { "value": "decimal", "label": "Numbers (1, 1.1, 1.1.1)" },
+        { "value": "roman", "label": "Roman (i, i.i, i.i.i)" },
+        { "value": "alpha", "label": "Alphabet (a, a.a, a.a.a)" }
+      ],
+      "default": "decimal",
+      "visible_if": "{{ block.settings.style_preset == 'numbered' }}"
+    },
+
+    { "type": "header", "content": "Behavior" },
+    { "type": "checkbox", "id": "smooth_scroll", "label": "Smooth Scroll", "default": true },
+    { "type": "checkbox", "id": "highlight_active", "label": "Heading Highlight", "default": true },
+    { "type": "checkbox", "id": "auto_scroll_toc", "label": "Auto-scroll TOC to active heading", "default": true, "visible_if": "{{ block.settings.highlight_active }}" },
+    { "type": "text", "id": "scroll_offset", "label": "Scroll offset", "default": "20", "info": "Number only, e.g. 20" },
+    {
+      "type": "select",
+      "id": "scroll_offset_unit",
+      "label": "Scroll offset unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "%", "label": "%" },
+        { "value": "em", "label": "em" },
+        { "value": "rem", "label": "rem" },
+        { "value": "vh", "label": "vh" },
+        { "value": "vw", "label": "vw" }
+      ],
+      "default": "px"
+    },
+    { "type": "range", "id": "min_headings", "min": 1, "max": 10, "step": 1, "label": "Minimum headings required to show TOC", "default": 2 },
+
+    { "type": "header", "content": "Size, scroll & sticky" },
+    { "type": "text", "id": "max_width", "label": "Max width", "info": "Leave empty for full width", "placeholder": "e.g. 320" },
+    {
+      "type": "select",
+      "id": "max_width_unit",
+      "label": "Max width unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "%", "label": "%" },
+        { "value": "em", "label": "em" },
+        { "value": "rem", "label": "rem" },
+        { "value": "vw", "label": "vw" }
+      ],
+      "default": "px"
+    },
+    { "type": "checkbox", "id": "enable_fixed_height", "label": "Fixed height (always applies)", "default": false },
+    { "type": "text", "id": "fixed_height", "label": "Fixed height value", "default": "300", "visible_if": "{{ block.settings.enable_fixed_height }}" },
+    {
+      "type": "select",
+      "id": "fixed_height_unit",
+      "label": "Fixed height unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "%", "label": "%" },
+        { "value": "vh", "label": "vh" }
+      ],
+      "default": "px",
+      "visible_if": "{{ block.settings.enable_fixed_height }}"
+    },
+    { "type": "checkbox", "id": "enable_scroll_height", "label": "Limit max height (scrolls only if taller)", "default": false },
+    { "type": "text", "id": "max_scroll_height", "label": "Max height value", "default": "300", "visible_if": "{{ block.settings.enable_scroll_height }}" },
+    {
+      "type": "select",
+      "id": "max_scroll_height_unit",
+      "label": "Max height unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "%", "label": "%" },
+        { "value": "vh", "label": "vh" }
+      ],
+      "default": "px",
+      "visible_if": "{{ block.settings.enable_scroll_height }}"
+    },
+    { "type": "checkbox", "id": "sticky_enabled", "label": "Sticky / Floating", "default": false },
+    {
+      "type": "select",
+      "id": "sticky_position",
+      "label": "Sticky position",
+      "options": [
+        { "value": "top", "label": "Sticky at top" },
+        { "value": "left", "label": "Float at left" },
+        { "value": "right", "label": "Float at right" }
+      ],
+      "default": "top",
+      "visible_if": "{{ block.settings.sticky_enabled }}"
+    },
+    { "type": "text", "id": "sticky_top_offset", "label": "Offset top", "default": "20", "visible_if": "{{ block.settings.sticky_enabled }}" },
+    {
+      "type": "select",
+      "id": "sticky_top_offset_unit",
+      "label": "Offset top unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "%", "label": "%" },
+        { "value": "vh", "label": "vh" }
+      ],
+      "default": "px",
+      "visible_if": "{{ block.settings.sticky_enabled }}"
+    },
+    { "type": "text", "id": "sticky_side_offset", "label": "Offset left / right", "default": "20", "visible_if": "{{ block.settings.sticky_enabled and block.settings.sticky_position != 'top' }}" },
+    {
+      "type": "select",
+      "id": "sticky_side_offset_unit",
+      "label": "Offset left/right unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "%", "label": "%" },
+        { "value": "vw", "label": "vw" }
+      ],
+      "default": "px",
+      "visible_if": "{{ block.settings.sticky_enabled and block.settings.sticky_position != 'top' }}"
+    },
+
+    { "type": "header", "content": "Content" },
+    { "type": "checkbox", "id": "enable_h1", "label": "Include H1", "default": false },
+    { "type": "checkbox", "id": "enable_h2", "label": "Include H2", "default": true },
+    { "type": "checkbox", "id": "enable_h3", "label": "Include H3", "default": true },
+    { "type": "checkbox", "id": "enable_h4", "label": "Include H4", "default": false },
+    { "type": "checkbox", "id": "enable_h5", "label": "Include H5", "default": false },
+    { "type": "checkbox", "id": "enable_h6", "label": "Include H6", "default": false },
+    { "type": "text", "id": "content_selector", "label": "Custom content CSS selector", "info": "Optional. e.g. '.rte', 'main'. Leave empty to auto-detect." },
+
+    { "type": "header", "content": "Typography & colors" },
+    { "type": "text", "id": "title_font_size", "label": "Title font size", "default": "18" },
+    {
+      "type": "select",
+      "id": "title_font_size_unit",
+      "label": "Title font size unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "em", "label": "em" },
+        { "value": "rem", "label": "rem" }
+      ],
+      "default": "px"
+    },
+    {
+      "type": "select",
+      "id": "title_font_weight",
+      "label": "Title font weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "800", "label": "Extra bold" }
+      ],
+      "default": "700"
+    },
+    { "type": "color", "id": "title_color", "label": "Title color", "default": "#333333" },
+    { "type": "text", "id": "heading_font_size", "label": "Heading link font size", "default": "14" },
+    {
+      "type": "select",
+      "id": "heading_font_size_unit",
+      "label": "Heading link font size unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "em", "label": "em" },
+        { "value": "rem", "label": "rem" }
+      ],
+      "default": "px"
+    },
+    {
+      "type": "select",
+      "id": "heading_font_weight",
+      "label": "Heading link font weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "400"
+    },
+    { "type": "color", "id": "heading_color", "label": "Heading link color", "default": "#333333" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#f9f9f9" },
+    { "type": "color", "id": "active_color", "label": "Active / Link accent", "default": "#0066ff" },
+
+    { "type": "header", "content": "Border & shadow" },
+    { "type": "text", "id": "border_radius", "label": "Corner radius", "default": "8" },
+    {
+      "type": "select",
+      "id": "border_radius_unit",
+      "label": "Corner radius unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "%", "label": "%" },
+        { "value": "em", "label": "em" }
+      ],
+      "default": "px"
+    },
+    { "type": "text", "id": "box_border_width", "label": "Box border width", "default": "1" },
+    {
+      "type": "select",
+      "id": "box_border_width_unit",
+      "label": "Box border width unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "em", "label": "em" }
+      ],
+      "default": "px"
+    },
+    {
+      "type": "select",
+      "id": "box_border_style",
+      "label": "Box border style",
+      "options": [
+        { "value": "solid", "label": "Solid" },
+        { "value": "dashed", "label": "Dashed" },
+        { "value": "dotted", "label": "Dotted" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "solid"
+    },
+    { "type": "color", "id": "box_border_color", "label": "Box border color", "default": "#e2e8f0" },
+    { "type": "text", "id": "heading_border_width", "label": "Heading border width (top-level only)", "default": "0" },
+    {
+      "type": "select",
+      "id": "heading_border_width_unit",
+      "label": "Heading border width unit",
+      "options": [
+        { "value": "px", "label": "px" },
+        { "value": "em", "label": "em" }
+      ],
+      "default": "px"
+    },
+    {
+      "type": "select",
+      "id": "heading_border_style",
+      "label": "Heading border style",
+      "options": [
+        { "value": "solid", "label": "Solid" },
+        { "value": "dashed", "label": "Dashed" },
+        { "value": "dotted", "label": "Dotted" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "solid"
+    },
+    { "type": "color", "id": "heading_border_color", "label": "Heading border color", "default": "#e2e8f0" },
+    { "type": "checkbox", "id": "enable_box_shadow", "label": "Enable box shadow", "default": false },
+    {
+      "type": "select",
+      "id": "box_shadow_intensity",
+      "label": "Shadow intensity",
+      "options": [
+        { "value": "soft", "label": "Soft" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "strong", "label": "Strong" }
+      ],
+      "default": "soft",
+      "visible_if": "{{ block.settings.enable_box_shadow }}"
+    },
+    { "type": "color", "id": "box_shadow_color", "label": "Shadow color", "default": "rgba(0,0,0,0.15)", "visible_if": "{{ block.settings.enable_box_shadow }}" }
+  ]
+}
+{% endschema %}

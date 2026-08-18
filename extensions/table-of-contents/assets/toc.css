@@ -1,0 +1,272 @@
+.custom-toc-box {
+  --toc-bg-color: #f9f9f9;
+  --toc-active-color: #0066ff;
+  --toc-max-width: none;
+  --toc-fixed-height: 300px;
+  --toc-max-scroll-height: 300px;
+  --toc-sticky-top: 20px;
+  --toc-sticky-side: 20px;
+  --toc-title-font-size: 18px;
+  --toc-title-font-weight: 700;
+  --toc-title-color: #333333;
+  --toc-heading-font-size: 14px;
+  --toc-heading-font-weight: 400;
+  --toc-heading-color: #333333;
+  --toc-border-radius: 8px;
+  --toc-box-border-width: 1px;
+  --toc-box-border-style: solid;
+  --toc-box-border-color: #e2e8f0;
+  --toc-heading-border-width: 0px;
+  --toc-heading-border-style: solid;
+  --toc-heading-border-color: #e2e8f0;
+  --toc-shadow-color: rgba(0, 0, 0, 0.15);
+
+  box-sizing: border-box;
+  padding: 18px;
+  margin: 20px 0;
+  max-width: var(--toc-max-width);
+  border-radius: var(--toc-border-radius);
+  border-width: var(--toc-box-border-width);
+  border-style: var(--toc-box-border-style);
+  border-color: var(--toc-box-border-color);
+  background-color: var(--toc-bg-color);
+  color: var(--toc-heading-color);
+  font-size: var(--toc-heading-font-size);
+}
+
+.custom-toc-box * {
+  box-sizing: border-box;
+}
+
+/* ---------- Header row + collapse toggle ---------- */
+.toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.toc-title {
+  margin: 0 0 10px;
+  font-size: var(--toc-title-font-size);
+  font-weight: var(--toc-title-font-weight);
+  color: var(--toc-title-color);
+}
+
+.toc-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  padding: 4px;
+  display: flex;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.custom-toc-box[data-collapsed="true"] .toc-toggle {
+  transform: rotate(-90deg);
+}
+
+.custom-toc-box[data-collapsed="true"] .custom-toc-container {
+  display: none;
+}
+
+/* ---------- Auto-expand: hover (collapsed box expands while hovered) ---------- */
+.custom-toc-box[data-auto-expand-hover="true"][data-collapsed="true"]:hover .custom-toc-container {
+  display: block;
+}
+
+.custom-toc-box[data-auto-expand-hover="true"][data-collapsed="true"]:hover .toc-toggle {
+  transform: none;
+}
+
+/* ---------- Auto-expand: sticky (forces open while the box is actively sticky/fixed) ---------- */
+.custom-toc-box[data-auto-expand-sticky="true"][data-sticky-active="true"] .custom-toc-container {
+  display: block;
+}
+
+.custom-toc-box[data-auto-expand-sticky="true"][data-sticky-active="true"] .toc-toggle {
+  transform: none;
+}
+
+/* ---------- Height vs. scroll: two independent behaviors ---------- */
+/* Fixed height ALWAYS applies this exact height, scrolling if content overflows it. */
+.custom-toc-box.toc-fixed-height .custom-toc-container {
+  height: var(--toc-fixed-height);
+  overflow-y: auto;
+}
+
+/* Scroll-limit only caps height (and scrolls) once content actually exceeds it; otherwise the box hugs its content. */
+.custom-toc-box.toc-scrollable .custom-toc-container {
+  max-height: var(--toc-max-scroll-height);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* ---------- Nested list structure (sub-headings render inside their parent) ---------- */
+.toc-list,
+.toc-list ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+
+.toc-list ul {
+  padding-left: 16px;
+  margin-top: 4px;
+}
+
+.toc-item {
+  margin-bottom: 6px;
+}
+
+.toc-item .toc-item {
+  font-size: 0.95em;
+}
+
+.toc-list a {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.toc-list a:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.toc-list a.is-active {
+  color: var(--toc-active-color);
+  font-weight: 600;
+}
+
+/* Border under top-level headings only - never on nested sub-headings */
+.toc-list>.toc-item>a {
+  border-bottom-width: var(--toc-heading-border-width);
+  border-bottom-style: var(--toc-heading-border-style);
+  border-bottom-color: var(--toc-heading-border-color);
+}
+
+/* ---------- Box shadow ---------- */
+.toc-shadow-soft {
+  box-shadow: 0 2px 8px var(--toc-shadow-color);
+}
+
+.toc-shadow-medium {
+  box-shadow: 0 6px 20px var(--toc-shadow-color);
+}
+
+.toc-shadow-strong {
+  box-shadow: 0 12px 32px var(--toc-shadow-color);
+}
+
+/* ---------- Sticky / floating positioning ----------
+   "top" is handled entirely in JS (position: fixed is applied once the
+   scroll threshold is passed, via inline style) so no CSS rule is needed
+   here for it - the box simply sits in normal flow until then.
+   "left" / "right" float immediately once enabled, desktop only. */
+@media (min-width: 990px) {
+  .custom-toc-box[data-sticky="true"][data-sticky-position="left"] {
+    position: fixed;
+    left: var(--toc-sticky-side);
+    top: var(--toc-sticky-top);
+    max-width: 280px;
+    z-index: 10;
+  }
+
+  .custom-toc-box[data-sticky="true"][data-sticky-position="right"] {
+    position: fixed;
+    right: var(--toc-sticky-side);
+    top: var(--toc-sticky-top);
+    max-width: 280px;
+    z-index: 10;
+  }
+}
+
+/* ---------- Preset: Card ---------- */
+.toc-preset--card {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-width: 0;
+}
+
+/* ---------- Preset: Numbered (hierarchical counters - works on every browser) ---------- */
+.toc-preset--numbered .toc-list,
+.toc-preset--numbered .toc-list ul {
+  counter-reset: toc-num;
+}
+
+.toc-preset--numbered .toc-item {
+  counter-increment: toc-num;
+}
+
+.toc-preset--numbered.toc-numstyle--decimal .toc-item>a::before {
+  content: counters(toc-num, ".") ". ";
+  font-weight: 600;
+  color: var(--toc-active-color);
+}
+
+.toc-preset--numbered.toc-numstyle--roman .toc-item>a::before {
+  content: counters(toc-num, ".", lower-roman) ". ";
+  font-weight: 600;
+  color: var(--toc-active-color);
+}
+
+.toc-preset--numbered.toc-numstyle--alpha .toc-item>a::before {
+  content: counters(toc-num, ".", lower-alpha) ". ";
+  font-weight: 600;
+  color: var(--toc-active-color);
+}
+
+/* ---------- Preset: Accordion ---------- */
+.toc-preset--accordion {
+  padding: 0;
+  overflow: hidden;
+}
+
+.toc-preset--accordion .toc-header {
+  padding: 14px 18px;
+}
+
+.toc-preset--accordion .custom-toc-container {
+  padding: 0 18px 14px;
+}
+
+/* ---------- Preset: Sticky sidebar (own default sticky, unless the general Sticky control is on) ---------- */
+@media (min-width: 990px) {
+  .toc-preset--sidebar:not([data-sticky="true"]) {
+    position: sticky;
+    top: var(--toc-sticky-top);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+}
+
+/* ---------- Preset: Progress dots ---------- */
+.toc-preset--progress .toc-list,
+.toc-preset--progress .toc-list ul {
+  border-left: 2px solid var(--toc-box-border-color);
+  padding-left: 16px;
+}
+
+.toc-preset--progress .toc-item {
+  position: relative;
+}
+
+.toc-preset--progress .toc-item::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--toc-box-border-color);
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.toc-preset--progress .toc-item.is-active::before {
+  background: var(--toc-active-color);
+  transform: scale(1.3);
+}
